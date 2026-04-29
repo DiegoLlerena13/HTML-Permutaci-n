@@ -2,43 +2,72 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Permutación por Series</title>
+<title>Cifrado por Permutación</title>
 
 <style>
 body {
     background: #0f1115;
-    color: #fff;
+    color: white;
     font-family: Arial;
     display: flex;
     justify-content: center;
-    padding: 30px;
+    align-items: center;
+    height: 100vh;
 }
 
-.wrapper {
-    display: flex;
-    gap: 20px;
-}
-
+/* CONTENEDOR PRINCIPAL */
 .container {
-    width: 350px;
+    width: 600px;
     background: #1a1d23;
-    padding: 20px;
+    padding: 25px;
     border-radius: 12px;
 }
 
+/* TABS */
+.tabs {
+    display: flex;
+    margin-bottom: 15px;
+}
+
+.tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    background: #2a2e36;
+    border-radius: 6px;
+    margin-right: 5px;
+    font-weight: bold;
+}
+
+.tab.active {
+    background: #3a82f7;
+}
+
+/* PANELES */
+.panel {
+    display: none;
+}
+
+.panel.active {
+    display: block;
+}
+
+/* INPUTS */
 input {
     width: 100%;
     padding: 10px;
-    margin: 8px 0;
+    margin: 10px 0;
     background: #2a2e36;
     border: none;
     border-radius: 6px;
     color: white;
 }
 
+/* BOTÓN */
 button {
-    padding: 10px;
     width: 100%;
+    padding: 10px;
     background: #3a82f7;
     border: none;
     border-radius: 6px;
@@ -46,6 +75,11 @@ button {
     cursor: pointer;
 }
 
+button:hover {
+    background: #2563eb;
+}
+
+/* RESULTADO */
 .resultado {
     margin-top: 10px;
     padding: 10px;
@@ -58,38 +92,58 @@ button {
 
 <body>
 
-<div class="wrapper">
-
-<!-- CIFRAR -->
 <div class="container">
-    <h3>Cifrar</h3>
 
-    <input type="text" id="texto" placeholder="Texto (ej: Hola señor 123)">
-    <input type="text" id="serie" placeholder="Serie (ej: 3,1,4,2)">
+    <h2>Cifrado por Permutación por Series</h2>
 
-    <button onclick="cifrar()">Cifrar</button>
+    <!-- TABS -->
+    <div class="tabs">
+        <div id="tabCifrar" class="tab active" onclick="cambiarTab('cifrar')">Cifrar</div>
+        <div id="tabDescifrar" class="tab" onclick="cambiarTab('descifrar')">Descifrar</div>
+    </div>
 
-    <div class="resultado" id="resCifrado"></div>
-</div>
+    <!-- PANEL CIFRAR -->
+    <div id="cifrar" class="panel active">
+        <input type="text" id="texto" placeholder="Ej: Hola señor 123">
+        <input type="text" id="serie" placeholder="Serie (ej: 3,1,4,2)">
+        <button onclick="cifrar()">Cifrar</button>
+        <div class="resultado" id="resCifrado"></div>
+    </div>
 
-<!-- DESCIFRAR -->
-<div class="container">
-    <h3>Descifrar</h3>
-
-    <input type="text" id="textoD" placeholder="Texto cifrado">
-    <input type="text" id="serieD" placeholder="Serie (ej: 3,1,4,2)">
-
-    <button onclick="descifrar()">Descifrar</button>
-
-    <div class="resultado" id="resDescifrado"></div>
-</div>
+    <!-- PANEL DESCIFRAR -->
+    <div id="descifrar" class="panel">
+        <input type="text" id="textoD" placeholder="Texto cifrado">
+        <input type="text" id="serieD" placeholder="Serie (ej: 3,1,4,2)">
+        <button onclick="descifrar()">Descifrar</button>
+        <div class="resultado" id="resDescifrado"></div>
+    </div>
 
 </div>
 
 <script>
 const ALFABETO = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ 0123456789";
 
-// 🔹 Normalizar
+// 🔹 CAMBIAR TAB
+function cambiarTab(tab) {
+    // ocultar paneles
+    document.getElementById("cifrar").classList.remove("active");
+    document.getElementById("descifrar").classList.remove("active");
+
+    // desactivar tabs
+    document.getElementById("tabCifrar").classList.remove("active");
+    document.getElementById("tabDescifrar").classList.remove("active");
+
+    // activar seleccionado
+    if (tab === "cifrar") {
+        document.getElementById("cifrar").classList.add("active");
+        document.getElementById("tabCifrar").classList.add("active");
+    } else {
+        document.getElementById("descifrar").classList.add("active");
+        document.getElementById("tabDescifrar").classList.add("active");
+    }
+}
+
+// 🔹 NORMALIZAR
 function normalizar(texto) {
     texto = texto.toUpperCase();
     texto = texto.replace("Ñ", "#");
@@ -98,7 +152,7 @@ function normalizar(texto) {
     return texto;
 }
 
-// 🔹 Validar texto
+// 🔹 VALIDAR TEXTO
 function validarTexto(texto) {
     for (let c of texto) {
         if (!ALFABETO.includes(c)) {
@@ -109,7 +163,7 @@ function validarTexto(texto) {
     return true;
 }
 
-// 🔹 Obtener serie
+// 🔹 OBTENER SERIE
 function obtenerSerie(input) {
     let serie = input.split(",").map(n => parseInt(n.trim()));
 
@@ -124,10 +178,9 @@ function obtenerSerie(input) {
         return null;
     }
 
-    // validar rango 1..n
     for (let i = 1; i <= serie.length; i++) {
         if (!serie.includes(i)) {
-            alert("La serie debe contener números del 1 al " + serie.length);
+            alert("Debe contener números del 1 al " + serie.length);
             return null;
         }
     }
@@ -135,7 +188,7 @@ function obtenerSerie(input) {
     return serie;
 }
 
-// 🔹 CIFRAR
+// 🔐 CIFRAR
 function cifrar() {
     let texto = normalizar(document.getElementById("texto").value);
     let serie = obtenerSerie(document.getElementById("serie").value);
