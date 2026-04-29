@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Permutación por Series</title>
+
+<style>
+body {
+    background: #0f1115;
+    color: #fff;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    padding: 30px;
+}
+
+.wrapper {
+    display: flex;
+    gap: 20px;
+}
+
+.container {
+    width: 350px;
+    background: #1a1d23;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    background: #2a2e36;
+    border: none;
+    border-radius: 6px;
+    color: white;
+}
+
+button {
+    padding: 10px;
+    width: 100%;
+    background: #3a82f7;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+}
+
+.resultado {
+    margin-top: 10px;
+    padding: 10px;
+    background: #2a2e36;
+    border-radius: 6px;
+    white-space: pre-line;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<!-- CIFRAR -->
+<div class="container">
+    <h3>Cifrar</h3>
+
+    <input type="text" id="texto" placeholder="Texto (ej: Hola señor 123)">
+    <input type="text" id="serie" placeholder="Serie (ej: 3,1,4,2)">
+
+    <button onclick="cifrar()">Cifrar</button>
+
+    <div class="resultado" id="resCifrado"></div>
+</div>
+
+<!-- DESCIFRAR -->
+<div class="container">
+    <h3>Descifrar</h3>
+
+    <input type="text" id="textoD" placeholder="Texto cifrado">
+    <input type="text" id="serieD" placeholder="Serie (ej: 3,1,4,2)">
+
+    <button onclick="descifrar()">Descifrar</button>
+
+    <div class="resultado" id="resDescifrado"></div>
+</div>
+
+</div>
+
+<script>
+const ALFABETO = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ 0123456789";
+
+// 🔹 Normalizar
+function normalizar(texto) {
+    texto = texto.toUpperCase();
+    texto = texto.replace("Ñ", "#");
+    texto = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    texto = texto.replace("#", "Ñ");
+    return texto;
+}
+
+// 🔹 Validar texto
+function validarTexto(texto) {
+    for (let c of texto) {
+        if (!ALFABETO.includes(c)) {
+            alert("Carácter no permitido: " + c);
+            return false;
+        }
+    }
+    return true;
+}
+
+// 🔹 Obtener serie
+function obtenerSerie(input) {
+    let serie = input.split(",").map(n => parseInt(n.trim()));
+
+    if (serie.some(isNaN)) {
+        alert("Serie inválida");
+        return null;
+    }
+
+    let set = new Set(serie);
+    if (set.size !== serie.length) {
+        alert("Serie repetida");
+        return null;
+    }
+
+    // validar rango 1..n
+    for (let i = 1; i <= serie.length; i++) {
+        if (!serie.includes(i)) {
+            alert("La serie debe contener números del 1 al " + serie.length);
+            return null;
+        }
+    }
+
+    return serie;
+}
+
+// 🔹 CIFRAR
+function cifrar() {
+    let texto = normalizar(document.getElementById("texto").value);
+    let serie = obtenerSerie(document.getElementById("serie").value);
+    if (!serie || !validarTexto(texto)) return;
+
+    let n = serie.length;
+
+    while (texto.length % n !== 0) texto += "X";
+
+    let resultado = "";
+
+    for (let i = 0; i < texto.length; i += n) {
+        let bloque = texto.slice(i, i + n);
+        let nuevo = new Array(n);
+
+        for (let j = 0; j < n; j++) {
+            nuevo[serie[j] - 1] = bloque[j];
+        }
+
+        resultado += nuevo.join("");
+    }
+
+    document.getElementById("resCifrado").innerText =
+        "Normalizado: " + texto + "\nCifrado: " + resultado;
+}
+
+// 🔓 DESCIFRAR
+function descifrar() {
+    let texto = document.getElementById("textoD").value.toUpperCase();
+    let serie = obtenerSerie(document.getElementById("serieD").value);
+    if (!serie || !validarTexto(texto)) return;
+
+    let n = serie.length;
+    let resultado = "";
+
+    for (let i = 0; i < texto.length; i += n) {
+        let bloque = texto.slice(i, i + n);
+        let nuevo = new Array(n);
+
+        for (let j = 0; j < n; j++) {
+            nuevo[j] = bloque[serie[j] - 1];
+        }
+
+        resultado += nuevo.join("");
+    }
+
+    document.getElementById("resDescifrado").innerText =
+        "Descifrado: " + resultado;
+}
+</script>
+
+</body>
+</html>
